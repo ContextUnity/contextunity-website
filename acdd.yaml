@@ -1,0 +1,10 @@
+docs:
+  - pages
+  - content
+  - "*.md"
+
+linked_workspaces:
+  - name: contextunity
+    path: ../contextunity
+    roots: [packages, services]
+    docs: [docs]

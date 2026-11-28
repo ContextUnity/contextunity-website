@@ -1,0 +1,73 @@
+name: Deploy ContextUnity Website
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+  repository_dispatch:
+    types: [docs-updated]
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Build & verify Zola site
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout website repository
+        uses: actions/checkout@v6
+        with:
+          path: contextunity-website
+
+      - name: Sparse-checkout ContextUnity docs
+        uses: actions/checkout@v6
+        with:
+          repository: ContextUnity/contextunity
+          token: ${{ secrets.DOCS_REPO_TOKEN || github.token }}
+          path: contextunity
+          sparse-checkout: |
+            README.md
+            TESTS.md
+            docs
+          sparse-checkout-cone-mode: false
+
+      - name: Install Zola
+        uses: taiki-e/install-action@v2
+        with:
+          tool: zola@0.23.6
+
+      - name: Sync docs & build Zola site
+        working-directory: contextunity-website
+        env:
+          CU_DOCS_REPO_ROOT: ${{ github.workspace }}/contextunity
+        run: |
+          python3 sync-docs.py
+          zola build
+          zola check --skip-external-links
+
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload GitHub Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: contextunity-website/public
+
+  deploy:
+    name: Deploy to GitHub Pages
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

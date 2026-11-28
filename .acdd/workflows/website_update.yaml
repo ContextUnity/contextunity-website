@@ -1,0 +1,100 @@
+version: 2
+# Workflow for syncing contextunity-website with ContextUnity docs, roadmap, and releases.
+inherit: base
+
+git:
+  isolation: worktree
+  worktrees: manual
+
+save: commit
+
+tags:
+  - default
+  - docs
+
+commands:
+  website_check:
+    command: "./build.sh check && acdd validate"
+    description: "Sync docs from ../contextunity, run zola build & zola check, and validate ACDD config."
+    timeout_seconds: 300
+
+roles:
+  docs_editor:
+    mode: subagent
+  independent_reviewer:
+    mode: subagent
+
+guidance:
+  website.sync:
+    description: "SYNC CONTEXTUNITY WEBSITE WITH CORE DOCS & ROADMAP"
+    criteria:
+      - "Inspect upstream changes in ../contextunity (docs/, README.md, docs/roadmap.md, docs/development/release.md) and update sync-docs.py ROUTE_MAP + pages/*.md.in if new docs or sections were added."
+      - "Update templates/index.html, templates/base.html, and config.toml (extra.version, install_cmd, nightly_cmd) to match the current release and service contracts."
+      - "Run ./build.sh check (python3 sync-docs.py && zola build && zola check --skip-external-links) and verify zero broken links, zero orphan pages, and clean rendering."
+  website.review:
+    description: "INDEPENDENT REVIEW OF WEBSITE UPDATE"
+    criteria:
+      - "Verify templates/index.html and pages/*.md.in match current ContextUnity services (Router, Brain, Worker, Shield, Forge) and version in config.toml."
+      - "Verify ./build.sh check succeeds with zero broken links or orphan pages."
+  website.publish:
+    description: "FINALIZE & COMMIT REVIEWED WEBSITE UPDATE"
+    criteria:
+      - "Confirm working tree matches reviewed candidate_tree and submit publish to create the atomic commit."
+
+gates:
+  - id: update
+    role: docs_editor
+    command: website_check
+    scope:
+      - "templates/**"
+      - "pages/**"
+      - "sass/**"
+      - "static/**"
+      - "config.toml"
+      - "sync-docs.py"
+      - ".github/workflows/deploy.yml"
+    checks:
+      - docs.links
+    guidance:
+      - website.sync
+      - core.execution
+    context:
+      - paths.instructions
+    pass: review
+
+  - id: review
+    role: independent_reviewer
+    proof: review
+    contours:
+      - paths
+      - claims
+      - administration
+    independent_from:
+      - update
+    need:
+      - update
+    guidance:
+      - website.review
+      - core.review
+    context:
+      - paths.instructions
+    save:
+      immutable: true
+    pass: publish
+    fail: update
+
+  - id: publish
+    role: independent_reviewer
+    independent_from:
+      - update
+    need:
+      - update
+      - review
+    receipt: true
+    guidance:
+      - website.publish
+    save:
+      immutable: true
+      post: commit
+      prune: true
+    fail: update
