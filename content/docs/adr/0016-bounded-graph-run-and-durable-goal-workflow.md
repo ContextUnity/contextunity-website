@@ -1,6 +1,6 @@
 ---
 title: "ADR-0016: Bounded GraphRun and Durable GoalWorkflow Are Separate Control Authorities"
-weight: 110
+weight: 160
 template: "docs_page.html"
 insert_anchor_links: "right"
 extra:

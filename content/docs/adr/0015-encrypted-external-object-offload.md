@@ -1,6 +1,6 @@
 ---
 title: "ADR-0015: Protect Payloads at the External Object Boundary"
-weight: 100
+weight: 150
 template: "docs_page.html"
 insert_anchor_links: "right"
 extra:

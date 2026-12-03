@@ -9,10 +9,10 @@ insert_anchor_links: "right"
 
 # Core Services
 
-ContextUnity separates orchestration, memory, durable execution, security, and human observability into five independent services communicating over typed `ContextUnit` gRPC contracts:
+ContextUnity separates orchestration, memory, durable execution, security, and human observability into five independent services communicating over typed `ContextUnit` gRPC contracts. Items marked *planned* name the release that delivers them on the [Platform Roadmap](/docs/roadmap/platform-roadmap/).
 
-- **[ContextRouter](/docs/services/router/)** — Stateless LangGraph 1.2 runtime, manifest compiler, model pools, and `RouterConductor`.
-- **[ContextBrain](/docs/services/brain/)** — Tenant-scoped memory (`Blackboard`, `BrainCell`, `CellEdges`, `BrainSynapse`, `BrainEngram`), Graph-First retrieval, and `UDB`.
-- **[ContextWorker](/docs/services/worker/)** — Durable execution kernel with `PATH L` (Huey) and `PATH T` (Temporal) parity across 5 specialized actors.
-- **[ContextShield](/docs/services/shield/)** — `ShieldVault`, `ShieldCipher`, `ShieldSigner`, and `ShieldSentry` (`Constitution` + `Effect Authorization`).
-- **[ContextForge](/docs/services/forge/)** — Read-only observability workspace, `ForgeLibrarian`, Review Queues, and supervised Lab Mode.
+- **[ContextRouter](/docs/services/router/)** — Stateless LangGraph runtime, manifest compiler, model pools, `RouterConductor`, and `RouterShadower` PII masking.
+- **[ContextBrain](/docs/services/brain/)** — Tenant-scoped memory (`Blackboard`, `BrainCell`, `CellEdges`, `BrainSynapse`, `BrainEngram` curated canonical knowledge), Graph-First retrieval, and `UDB`.
+- **[ContextWorker](/docs/services/worker/)** — Durable execution with `PATH L` (Huey) and `PATH T` (Temporal) engines; the five-actor registry and durable `WorkflowRunRecord` are planned for `0.7`.
+- **[ContextShield](/docs/services/shield/)** — Secret custody (`env` / `sqlite`), trace-artifact protection, token signing, and firewall scanning; PostgreSQL `ShieldVault` and canonical `SecurityAuditRecord` are planned for `0.7`, `Constitution` and `Effect Authorization` for `0.10`.
+- **[ContextForge](/docs/services/forge/)** — Read-only trace, memory, and `DebugCase` workspace; `ForgeLibrarian` is planned for `0.8`, Review Queues and supervised Lab Mode for `0.12`.

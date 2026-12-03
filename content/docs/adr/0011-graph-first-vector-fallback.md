@@ -1,6 +1,6 @@
 ---
 title: "ADR-0011: Graph-First, Vector-Fallback"
-weight: 80
+weight: 110
 template: "docs_page.html"
 insert_anchor_links: "right"
 extra:

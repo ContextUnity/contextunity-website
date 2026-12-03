@@ -75,7 +75,7 @@ cp .env.example .env
                 <strong>ContextRouter</strong>
                 <span class="arch-row-tag">Orchestration</span>
               </div>
-              <p>Stateless LangGraph 1.2 DAGs, manifest policies, and BiDi tool streams.</p>
+              <p>Stateless LangGraph DAGs, manifest policies, and BiDi tool streams.</p>
             </div>
           </a>
           <a class="arch-row" href="{{ get_url(path='@/docs/services/brain.md') }}">
@@ -85,7 +85,7 @@ cp .env.example .env
                 <strong>ContextBrain</strong>
                 <span class="arch-row-tag">Memory</span>
               </div>
-              <p>5-module hybrid memory: graph-first recall, pgvector fallback, Q-learning.</p>
+              <p>5-module memory: graph-first recall, Q-learning synapses, curated BrainEngram knowledge.</p>
             </div>
           </a>
           <a class="arch-row" href="{{ get_url(path='@/docs/services/worker.md') }}">
@@ -105,7 +105,7 @@ cp .env.example .env
                 <strong>ContextShield</strong>
                 <span class="arch-row-tag">Security</span>
               </div>
-              <p>4-actor zero-trust boundary, attenuated node tokens, and secret vault.</p>
+              <p>Fail-closed scope checks, attenuated node tokens, and encrypted secret custody.</p>
             </div>
           </a>
           <a class="arch-row" href="{{ get_url(path='@/docs/services/forge.md') }}">
@@ -115,7 +115,7 @@ cp .env.example .env
                 <strong>ContextForge</strong>
                 <span class="arch-row-tag">Observability</span>
               </div>
-              <p>Read-only Django + HTMX console, ForgeLibrarian, and review queues.</p>
+              <p>Read-only trace and DebugCase console; ForgeLibrarian and review queues planned.</p>
             </div>
           </a>
         </div>
@@ -146,7 +146,7 @@ cp .env.example .env
           <li><strong>Hardcoded prompts &amp; keys</strong> — credentials and system prompts leak across every tool call.</li>
           <li><strong>Ephemeral state</strong> — in-process loops vanish on crash or worker restart.</li>
           <li><strong>Vector-only RAG</strong> — flat similarity search misses multi-hop structural dependencies.</li>
-          <li><strong>No operator visibility</strong> — zero audit trail, replay, or human review queue for failed verdicts.</li>
+          <li><strong>No operator visibility</strong> — no audit trail, trace inspection, or debug history for failed runs.</li>
         </ul>
       </div>
 
@@ -157,9 +157,9 @@ cp .env.example .env
         </div>
         <h3>Typed contracts &amp; isolated boundaries</h3>
         <ul>
-          <li><strong>Manifest-driven DAGs</strong> — declarative YAML workflows compiled into stateless LangGraph 1.2 graphs.</li>
+          <li><strong>Manifest-driven DAGs</strong> — declarative YAML workflows compiled into stateless LangGraph graphs.</li>
           <li><strong>Local-to-Temporal parity</strong> — develop on <code>PATH L</code>, deploy unchanged to <code>PATH T</code> Temporal workers.</li>
-          <li><strong>Graph-first hybrid memory</strong> — <code>CellEdges</code> traversal + <code>BrainSynapse</code> Q-learning + <code>pgvector</code> fallback.</li>
+          <li><strong>Graph-first hybrid memory</strong> — <code>CellEdges</code> traversal + <code>BrainSynapse</code> Q-learning, with bounded vector similarity only as a fallback.</li>
           <li><strong>Fail-closed zero trust</strong> — attenuated per-node tokens and read-only <code>ContextForge</code> inspection.</li>
         </ul>
       </div>
@@ -174,14 +174,14 @@ cp .env.example .env
       <div class="section-kicker">Orchestration &amp; Durability</div>
       <h2>Stateless Router, Durable Worker</h2>
       <p>
-        <code>ContextRouter</code> compiles project manifests into stateless LangGraph 1.2 DAGs, while <code>ContextWorker</code> guarantees execution across local and Temporal backends.
+        <code>ContextRouter</code> compiles project manifests into stateless LangGraph DAGs, while <code>ContextWorker</code> guarantees execution across local and Temporal backends.
       </p>
     </div>
 
     <div class="pipeline-rail" aria-label="ContextUnity execution pipeline">
       <div class="pf-node"><span>Manifest</span><strong>YAML + Schema</strong></div>
       <span class="pf-arrow" aria-hidden="true">→</span>
-      <div class="pf-node pf-node-active"><span>Router</span><strong>LangGraph 1.2</strong></div>
+      <div class="pf-node pf-node-active"><span>Router</span><strong>LangGraph</strong></div>
       <span class="pf-arrow" aria-hidden="true">→</span>
       <div class="pf-node"><span>Envelope</span><strong>ContextUnit</strong></div>
       <span class="pf-arrow" aria-hidden="true">⇄</span>
@@ -204,7 +204,7 @@ cp .env.example .env
           </li>
           <li>
             <strong>Declare graphs in <code>contextunity.project.yaml</code></strong>
-            <span>Bind models, memory scopes, and per-node <code>ContextShield</code> permissions declaratively.</span>
+            <span>Declare nodes, edges, model policy, prompt refs, federated tool bindings, and per-node PII masking.</span>
           </li>
           <li>
             <strong>Invoke federated tools &amp; typed SDK</strong>
@@ -223,32 +223,61 @@ cp .env.example .env
           <button type="button" role="tab" aria-selected="false" class="code-tab-btn" data-code-tab="sdk">Python SDK</button>
         </div>
         <div class="code-tab-panel active" data-code-panel="manifest">
-          <pre><code>apiVersion: "contextunity/v1alpha10"
+          <pre><code># contextunity.project.yaml
+apiVersion: contextunity/v1alpha10
+kind: ContextUnityProject
 project:
-  id: "support-triage"
+  id: support-triage
+  name: Support Triage
+services:
+  router:
+    enabled: true
+  brain:
+    enabled: true
 router:
+  default_graph: triage
   graph:
     triage:
-      template: "yaml:agent_loop"
-      shield_scopes: ["shield:secrets:read"]
-      memory_scope: "project:support"
+      nodes:
+      - name: classify
+        type: llm
+        prompt_ref: src/app/prompts.py::TRIAGE_PROMPT
+        pii_masking: true
+      - name: lookup_order
+        type: tool
+        tool_binding: federated:lookup_order
+      edges:
+      - from_node: classify
+        to_node: lookup_order
   config:
-    policy:
-      models:
-        llm:
-          default: "${CU_DEFAULT_MODEL}"
-      worker:
-        path: "temporal"  # PATH T in prod, PATH L locally</code></pre>
+    models:
+      llm:
+        default: openai/gpt-5.6-luna
+        secret_ref: OPENAI_API_KEY</code></pre>
         </div>
         <div class="code-tab-panel" data-code-panel="sdk">
-          <pre><code>from contextunity.core.sdk import ContextUnityClient
+          <pre><code>from contextunity.core.sdk import bootstrap_standalone, federated_tool
+from contextunity.core.sdk.client import ContextUnityClient
+from contextunity.core.sdk.config import ProjectBootstrapConfig
 
-async with ContextUnityClient.from_env() as client:
-    verdict = await client.run_workflow(
-        "contextunity.project.yaml",
-        unit={"ticket_id": "CU-402", "tenant_id": "acme"},
-    )
-    print(verdict.status, verdict.observations)</code></pre>
+@federated_tool("lookup_order")
+def lookup_order(order_id: str) -&gt; dict:
+    return orders.get(order_id)  # runs inside your app, with your DB
+
+# Register the manifest with Router and serve federated tools
+bootstrap_standalone(prompts={"classify": TRIAGE_PROMPT})
+
+cfg = ProjectBootstrapConfig.from_env()  # CU_MANIFEST_PATH, CU_ROUTER_GRPC_URL
+client = ContextUnityClient(
+    manifest_path=cfg.manifest_path,
+    project_id="support-triage",
+    router_url=cfg.router_url,
+    bearer=request_bearer,  # signed, project-bound caller token
+)
+state = await client.execute_agent("triage", {"input": "Where is order 1042?"})
+
+async for event_type, payload, _metrics in client.stream_agent("triage", {"input": "..."}):
+    print(event_type, payload)</code></pre>
         </div>
       </div>
     </div>
@@ -262,7 +291,7 @@ async with ContextUnityClient.from_env() as client:
       <div class="section-kicker">ContextBrain · ADR-0011</div>
       <h2>Five memory modules. Graph-first, vector-fallback.</h2>
       <p>
-        <code>ContextBrain</code> resolves relational structure before falling back to semantic embeddings, and uses Q-learning feedback from final verdicts to rank useful recall paths.
+        <code>ContextBrain</code> resolves structured and relational evidence before falling back to vector similarity, and uses Q-learning feedback from outcome observations to rank useful experience.
       </p>
     </div>
 
@@ -271,7 +300,7 @@ async with ContextUnityClient.from_env() as client:
         <div class="cell-tag">Module 1 &amp; 2</div>
         <h3>Blackboard &amp; BrainCell</h3>
         <p>
-          <code>Blackboard</code> coordinates active run state and handoffs; <code>BrainCell</code> stores canonical, versioned knowledge units with provenance, tenant isolation, and TTL policies.
+          <code>Blackboard</code> is a TTL-managed pass-by-reference pointer store; <code>BrainCell</code> holds atomic facts, project knowledge, and documentation chunks under tenant isolation.
         </p>
       </article>
 
@@ -279,7 +308,7 @@ async with ContextUnityClient.from_env() as client:
         <div class="cell-tag">Module 3</div>
         <h3>CellEdges (Graph-First Recall)</h3>
         <p>
-          Explicit causal, dependency, and hierarchy edges are traversed first for exact multi-hop context without drowning the prompt in noisy nearest-neighbor chunks.
+          Typed, revision-bound relationships between <code>BrainCell</code> endpoints are traversed for bounded multi-hop context without drowning the prompt in noisy nearest-neighbor chunks.
         </p>
       </article>
 
@@ -287,15 +316,15 @@ async with ContextUnityClient.from_env() as client:
         <div class="cell-tag">Module 4</div>
         <h3>BrainSynapse (Q-Learning)</h3>
         <p>
-          Reinforcement updates from <code>FinalVerdict</code> outcome observations adjust edge weights over time so high-signal paths rise and stale paths prune.
+          Experience records with 3D Q-values updated from outcome observations; infrastructure faults never penalize agent Q-values.
         </p>
       </article>
 
       <article class="matrix-cell">
         <div class="cell-tag">Module 5</div>
-        <h3>BrainEngram (Vector Fallback)</h3>
+        <h3>BrainEngram (Curated Knowledge)</h3>
         <p>
-          <code>pgvector</code> semantic index activates only when graph traversal falls below coverage threshold, backed by background consolidation workflows.
+          Governed, compiled knowledge: curated canonical Markdown is the sole durable truth, with disposable <code>Engram View</code> / <code>EngramIndex</code> projections resolved from discovered evidence.
         </p>
       </article>
     </div>
@@ -304,7 +333,7 @@ async with ContextUnityClient.from_env() as client:
       <div class="lang-bar-rows">
         <div class="lang-bar-row">
           <span class="lang-bar-label">Recall Flow</span>
-          <span class="lang-bar-list">1. Blackboard → 2. CellEdges (graph) → 3. BrainSynapse (Q-rank) → 4. BrainEngram (pgvector fallback) → 5. Verdict Q-update</span>
+          <span class="lang-bar-list">1. Tenant &amp; scope boundary → 2. Structured / lexical BrainCell seeds → 3. CellEdges expansion → 4. BrainEngram resolution → 5. Single-pass vector fallback (only if seeding is insufficient)</span>
         </div>
       </div>
     </div>
@@ -335,7 +364,7 @@ async with ContextUnityClient.from_env() as client:
           <tr>
             <td><strong>Primary Role</strong></td>
             <td>Token attenuation, prompt secrecy, tenant &amp; tool policy enforcement</td>
-            <td>Read-only trace inspection, review queues, and Lab mode experiments</td>
+            <td>Read-only trace and DebugCase inspection; review queues (planned 0.12) and Lab Mode (planned 0.12)</td>
           </tr>
           <tr>
             <td><strong>Security Posture</strong></td>
@@ -345,12 +374,12 @@ async with ContextUnityClient.from_env() as client:
           <tr>
             <td><strong>Core Abstractions</strong></td>
             <td>4 actors · 4 orthogonal boundaries · per-node attenuated tokens</td>
-            <td><code>ForgeLibrarian</code> diagnostics · Django + GridViewSpec + HTMX</td>
+            <td>Starlette + Jinja2 + GridViewSpec views · <code>ForgeLibrarian</code> diagnostics (planned 0.8)</td>
           </tr>
           <tr>
             <td><strong>Failure Mode</strong></td>
             <td>Explicit denial with structured audit event; never leaks raw credentials</td>
-            <td>Surfaces <code>FinalVerdict</code> outcome observations &amp; drift alerts</td>
+            <td>Surfaces traces and <code>DebugCase</code> history; drift alerts planned with <code>ForgeLibrarian</code> (0.8)</td>
           </tr>
         </tbody>
       </table>
@@ -396,7 +425,7 @@ async with ContextUnityClient.from_env() as client:
       <div class="gate-panel active" data-gate-panel="router">
         <div class="gate-meta">
           <div class="meta-badge">contextunity-router</div>
-          <h4>Stateless LangGraph 1.2 Orchestrator</h4>
+          <h4>Stateless LangGraph Orchestrator</h4>
           <p>Compiles YAML manifests into runnable DAGs, enforces per-node capability stripping, and streams BiDi tool calls.</p>
           <div class="meta-kv">
             <div><span>Entry</span><strong>gRPC + Manifest</strong></div>
@@ -416,7 +445,7 @@ async with ContextUnityClient.from_env() as client:
         <div class="gate-meta">
           <div class="meta-badge">contextunity-brain</div>
           <h4>5-Module Hybrid Memory Engine</h4>
-          <p>Graph-first traversal across CellEdges with BrainSynapse Q-learning and pgvector Engram fallback.</p>
+          <p>Graph-first traversal across CellEdges, BrainSynapse Q-learning, curated BrainEngram knowledge, and a bounded vector fallback.</p>
           <div class="meta-kv">
             <div><span>ADR</span><strong>ADR-0011</strong></div>
             <div><span>Docs</span><strong><a href="{{ get_url(path='@/docs/services/brain.md') }}">Brain Service →</a></strong></div>
@@ -424,11 +453,11 @@ async with ContextUnityClient.from_env() as client:
         </div>
         <div class="gate-payload">
           <div class="payload-title"><span>Memory Modules</span><span>5 Layers</span></div>
-          <pre><code>1. Blackboard    — run-scoped working memory
-2. BrainCell     — canonical versioned knowledge entities
-3. CellEdges     — explicit relational graph traversal
-4. BrainSynapse  — Q-learning recall weight updates
-5. BrainEngram   — pgvector semantic fallback &amp; consolidation</code></pre>
+          <pre><code>1. Blackboard    — TTL-managed pass-by-reference pointers
+2. BrainCell     — atomic facts &amp; documentation chunks
+3. CellEdges     — typed, revision-bound relationships
+4. BrainSynapse  — experience records with Q-values
+5. BrainEngram   — curated canonical Markdown knowledge</code></pre>
         </div>
       </div>
 
@@ -446,7 +475,7 @@ async with ContextUnityClient.from_env() as client:
           <div class="payload-title"><span>Execution Modes</span><span>PATH L / PATH T</span></div>
           <pre><code>- PATH L: Fast local async runner for laptop &amp; CI
 - PATH T: Temporal Server durable timers, heartbeats &amp; replay
-- CAS-versioned WorkflowRunRecord &amp; 5-actor registry</code></pre>
+- Planned 0.7 (W-001): durable WorkflowRunRecord &amp; 5-actor registry</code></pre>
         </div>
       </div>
 
@@ -454,7 +483,7 @@ async with ContextUnityClient.from_env() as client:
         <div class="gate-meta">
           <div class="meta-badge">contextunity-shield</div>
           <h4>Zero-Trust Security Boundary</h4>
-          <p>Holds canonical prompts and secrets, attenuates node scopes, and writes structured security audit records.</p>
+          <p>Holds canonical prompts and secrets, attenuates node scopes, and emits structured security audit events.</p>
           <div class="meta-kv">
             <div><span>Posture</span><strong>Fail-Closed</strong></div>
             <div><span>Docs</span><strong><a href="{{ get_url(path='@/docs/services/shield.md') }}">Shield Service →</a></strong></div>
@@ -464,7 +493,9 @@ async with ContextUnityClient.from_env() as client:
           <div class="payload-title"><span>Authorization Boundaries</span><span>4 Actors</span></div>
           <pre><code>- Bootstrap writes require shield:secrets:write
 - Prompt reads require shield:secrets:read + project/node/tenant checks
-- ContextShadower PII protection &amp; SecurityAuditRecord trail</code></pre>
+- Router-side PII masking (RouterShadower, node pii_masking)
+- Planned 0.7 (S-001): canonical SecurityAuditRecord trail
+- Planned 0.10 (S-202): Constitution candidate gate</code></pre>
         </div>
       </div>
 
@@ -472,17 +503,17 @@ async with ContextUnityClient.from_env() as client:
         <div class="gate-meta">
           <div class="meta-badge">contextunity-forge</div>
           <h4>Read-Only Observability Console</h4>
-          <p>Inspects runs, graph lineage, review queues, and Lab mode experiments without mutating production planes.</p>
+          <p>Inspects runs, traces, and DebugCases without mutating production planes; review queues and Lab Mode are planned.</p>
           <div class="meta-kv">
-            <div><span>Stack</span><strong>Django + HTMX</strong></div>
+            <div><span>Stack</span><strong>Starlette + GridViewSpec</strong></div>
             <div><span>Docs</span><strong><a href="{{ get_url(path='@/docs/services/forge.md') }}">Forge Service →</a></strong></div>
           </div>
         </div>
         <div class="gate-payload">
           <div class="payload-title"><span>Operator Surfaces</span><span>Read-Only</span></div>
-          <pre><code>- Trace &amp; Graph Journey inspection
-- Review Queues emitting Brain ReportOutcomeObservation
-- ForgeLibrarian continuous architecture &amp; docs diagnostics</code></pre>
+          <pre><code>- Trace &amp; DebugCase inspection (dashboard + CLI)
+- Planned 0.8 (F-101): ForgeLibrarian docs sync &amp; drift diagnostics
+- Planned 0.12 (F-201): Review Queues emitting ReportOutcomeObservation</code></pre>
         </div>
       </div>
     </div>

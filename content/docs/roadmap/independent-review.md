@@ -4,7 +4,7 @@ weight: 40
 template: "docs_page.html"
 insert_anchor_links: "right"
 extra:
-  doc_type: "contract"
+  doc_type: "guide"
 ---
 
 # Independent Review

@@ -1,6 +1,6 @@
 ---
 title: "ADR-0006: Sandwich Architecture"
-weight: 40
+weight: 60
 template: "docs_page.html"
 insert_anchor_links: "right"
 extra:

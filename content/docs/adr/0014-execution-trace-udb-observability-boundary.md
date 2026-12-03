@@ -1,6 +1,6 @@
 ---
 title: "ADR-0014: Execution Trace, UDB, and Observability Boundaries"
-weight: 90
+weight: 140
 template: "docs_page.html"
 insert_anchor_links: "right"
 extra:

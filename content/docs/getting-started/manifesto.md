@@ -34,7 +34,7 @@ This document separates what is on the **planned iterative engineering track (`0
 
 ## Part I — Planned Iterative Track (`0.6 → 0.14`)
 
-Everything in Part I maps directly to the [Platform Roadmap](/docs/roadmap/platform-roadmap/) (`0.6 → 0.14`).
+Everything in Part I maps directly to the [Platform Roadmap](/docs/roadmap/platform-roadmap/) (`0.6 → 0.14`). Capabilities that are not in the current release carry their target release and milestone id, for example *(planned `0.12`, `F-201`)*. The letter in a milestone id names the owner — `P` platform core/CLI/SDK, `R` Router, `B` Brain, `S` Shield, `W` Worker, `F` Forge — and the [roadmap legend](/docs/roadmap/#reading-milestone-ids) explains the numbers.
 
 ### 2. Flat Hybrid Memory (`ContextBrain`)
 
@@ -44,13 +44,15 @@ Everything in Part I maps directly to the [Platform Roadmap](/docs/roadmap/platf
 - **BrainCell:** Atomic, versioned knowledge units with provenance, tenant isolation, and decay policies.
 - **CellEdges:** Explicit relational, causal, and dependency edges traversed **first** for exact multi-hop recall.
 - **BrainSynapse (Q-Learning):** Outcome observations from `FinalVerdict` adjust edge weights over time so proven paths rise and noisy ones prune.
-- **BrainEngram (Vector Fallback):** `pgvector` semantic index activated when graph traversal falls below coverage threshold, paired with background consolidation.
+- **BrainEngram (Curated Knowledge):** Governed, compiled knowledge artifacts. Curated canonical Markdown is the sole durable truth; `Engram View` / `EngramIndex` projections are disposable and regenerated from it. Graph-first recall resolves engrams from discovered `BrainCell` evidence.
+
+Vector similarity (`pgvector` / `sqlite-vec`) is not a memory module: it is a bounded, single-pass seeding fallback used only when structured and lexical seeding is insufficient.
 
 Multi-tenancy is enforced at the database kernel via **PostgreSQL Row-Level Security (RLS)** on `tenant_id`.
 
 ### 3. Stateless Orchestration (`ContextRouter`) & Durable Execution (`ContextWorker`)
 
-- **Stateless LangGraph 1.2 DAGs:** `ContextRouter` compiles `contextunity.project.yaml` into runnable graphs with per-node model policies, automatic fallback chains, and tool contracts.
+- **Stateless LangGraph DAGs:** `ContextRouter` compiles `contextunity.project.yaml` into runnable graphs with per-node model policies, automatic fallback chains, and tool contracts.
 - **Unified `PATH L` / `PATH T` ([ADR-0016](/docs/adr/0016-bounded-graph-run-and-durable-goal-workflow/)):** `ContextWorker` runs identical workflow definitions on local async runners (`PATH L`) for laptop/CI speed and on **Temporal Server** (`PATH T`) for durable timers, heartbeats, and crash recovery.
 - **Contract-Enforced Safety:** Destructive actions require explicit upstream proof pointers (e.g., a Shield clearance ID or encrypted offload pointer per [ADR-0015](/docs/adr/0015-encrypted-external-object-offload/)) in their Pydantic tool schema so an LLM cannot bypass verification steps.
 
@@ -58,17 +60,17 @@ Multi-tenancy is enforced at the database kernel via **PostgreSQL Row-Level Secu
 
 1. **Token Attenuation:** `TokenBuilder` strips scopes per LangGraph node before execution.
 2. **gRPC Permission Interceptors:** Fail-closed scope enforcement on every RPC boundary.
-3. **AI Firewall & Prompt Vault:** Canonical prompts and secrets remain in Shield; Router performs controlled pre-LLM PII masking.
+3. **AI Firewall & Prompt Vault:** Canonical prompts and secrets remain in Shield; Router performs controlled pre-LLM PII masking (`RouterShadower`, enabled per node with `pii_masking`).
 4. **PostgreSQL RLS:** Kernel-level tenant isolation even if upstream layers fail.
-5. **Ephemeral Sandboxes:** Generated or untrusted code runs in isolated sandboxes with restricted network and filesystem access.
+5. **Ephemeral Sandboxes** *(planned `0.11`, `W-102`)*: Generated or untrusted code runs in isolated sandboxes with restricted network and filesystem access.
 
 ### 5. Read-Only Observability (`ContextForge`)
 
-`ContextForge` unifies operational visibility into a single read-only Django + HTMX console:
+`ContextForge` unifies operational visibility into a single read-only Starlette + GridViewSpec console:
 
 - **Trace & Graph Journey:** Inspect `ContextUnit` execution, pointer dereferencing, and memory recall paths without mutating production control planes.
-- **Human-in-the-Loop (HITL) Review Queues:** High-risk actions pause for explicit operator approval and emit `ReportOutcomeObservation` back to `ContextBrain`.
-- **ForgeLibrarian & Lab Mode:** Continuous architecture diagnostics and side-by-side workflow replay.
+- **Human-in-the-Loop (HITL) Review Queues** *(planned `0.12`, `F-201`)*: High-risk actions pause for explicit operator approval and emit `ReportOutcomeObservation` back to `ContextBrain`.
+- **ForgeLibrarian** *(planned `0.8`, `F-101`)* **& Lab Mode** *(planned `0.12`, `F-202`)*: Continuous architecture diagnostics and side-by-side workflow replay.
 
 ### 6. Graceful Degradation: Laptop to Cluster
 

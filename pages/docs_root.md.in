@@ -6,5 +6,5 @@ Welcome to the ContextUnity engineering documentation — the modular AI service
 - **[ContextUnity Manifesto](/docs/getting-started/manifesto/)** — Design philosophy separating the immediate planned track (`0.6 → 0.14`) from the evolutionary horizon (`0.15+`).
 - **[Core Services](/docs/services/)** — Deep dives into `Router`, `Brain`, `Worker`, `Shield`, and `Forge`.
 - **[Architecture & Contracts](/docs/architecture/)** — Platform boundaries, `ContextUnit` protocol, `L0–L4` type boundaries, and security model.
-- **[Architecture Decision Records](/docs/adr/)** — Accepted ADRs (`ADR-0001` through `ADR-0018`) governing memory, execution, and encryption.
+- **[Architecture Decision Records](/docs/adr/)** — @@ADR_COUNT@@ accepted ADRs (@@ADR_RANGE@@) governing memory, execution, security, and model routing.
 - **[Roadmap (`0.6 → 0.14`)](/docs/roadmap/)** — Dependency-ordered lockstep release iterations and testing standards.

@@ -1,6 +1,6 @@
 ---
 title: "ADR-0018: Execution Evidence and Cognitive Memory Formation Are Separate Pipelines"
-weight: 130
+weight: 180
 template: "docs_page.html"
 insert_anchor_links: "right"
 extra:

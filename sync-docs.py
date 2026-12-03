@@ -23,6 +23,7 @@ DOCS_REPO_ROOT = Path(os.environ.get("CU_DOCS_REPO_ROOT", SITE_DIR.parent / "con
 PAGES_DIR = SITE_DIR / "pages"
 OUT_DOCS = SITE_DIR / "content" / "docs"
 GITHUB_BLOB = "https://github.com/ContextUnity/contextunity/blob/main"
+GITHUB_RAW = "https://raw.githubusercontent.com/ContextUnity/contextunity/main"
 
 ALLOWED_FRONTMATTER_KEYS = {
     "title",
@@ -73,40 +74,53 @@ ROUTE_MAP = {
     "docs/architecture/delivery-readiness.md": "/docs/architecture/delivery-readiness/",
     "docs/architecture/local-prod-parity.md": "/docs/architecture/local-prod-parity/",
     "docs/adr/index.md": "/docs/adr/",
-    "docs/adr/0001-agentic-swarm-ecosystem.md": "/docs/adr/0001-agentic-swarm-ecosystem/",
-    "docs/adr/0002-manifest-first-architecture.md": "/docs/adr/0002-manifest-first-architecture/",
-    "docs/adr/0004-flat-memory-as-medium.md": "/docs/adr/0004-flat-memory-as-medium/",
-    "docs/adr/0006-sandwich-architecture.md": "/docs/adr/0006-sandwich-architecture/",
-    "docs/adr/0007-governance-is-not-storage.md": "/docs/adr/0007-governance-is-not-storage/",
-    "docs/adr/0008-recovery-is-not-continuity.md": "/docs/adr/0008-recovery-is-not-continuity/",
-    "docs/adr/0010-wiki-first-compilation.md": "/docs/adr/0010-wiki-first-compilation/",
-    "docs/adr/0011-graph-first-vector-fallback.md": "/docs/adr/0011-graph-first-vector-fallback/",
-    "docs/adr/0014-execution-trace-udb-observability-boundary.md": "/docs/adr/0014-execution-trace-udb-observability-boundary/",
-    "docs/adr/0015-encrypted-external-object-offload.md": "/docs/adr/0015-encrypted-external-object-offload/",
-    "docs/adr/0016-bounded-graph-run-and-durable-goal-workflow.md": "/docs/adr/0016-bounded-graph-run-and-durable-goal-workflow/",
-    "docs/adr/0017-auth-runtime-postures-and-signed-project-binding.md": "/docs/adr/0017-auth-runtime-postures-and-signed-project-binding/",
-    "docs/adr/0018-execution-evidence-and-memory-formation.md": "/docs/adr/0018-execution-evidence-and-memory-formation/",
     "docs/roadmap.md": "/docs/roadmap/platform-roadmap/",
     "docs/development/release.md": "/docs/roadmap/release/",
     "TESTS.md": "/docs/roadmap/tests/",
     "docs/testing/independent-review.md": "/docs/roadmap/independent-review/",
 }
 
-ADR_DOCS = [
-    ("docs/adr/0001-agentic-swarm-ecosystem.md", "adr/0001-agentic-swarm-ecosystem.md", 10),
-    ("docs/adr/0002-manifest-first-architecture.md", "adr/0002-manifest-first-architecture.md", 20),
-    ("docs/adr/0004-flat-memory-as-medium.md", "adr/0004-flat-memory-as-medium.md", 30),
-    ("docs/adr/0006-sandwich-architecture.md", "adr/0006-sandwich-architecture.md", 40),
-    ("docs/adr/0007-governance-is-not-storage.md", "adr/0007-governance-is-not-storage.md", 50),
-    ("docs/adr/0008-recovery-is-not-continuity.md", "adr/0008-recovery-is-not-continuity.md", 60),
-    ("docs/adr/0010-wiki-first-compilation.md", "adr/0010-wiki-first-compilation.md", 70),
-    ("docs/adr/0011-graph-first-vector-fallback.md", "adr/0011-graph-first-vector-fallback.md", 80),
-    ("docs/adr/0014-execution-trace-udb-observability-boundary.md", "adr/0014-execution-trace-udb-observability-boundary.md", 90),
-    ("docs/adr/0015-encrypted-external-object-offload.md", "adr/0015-encrypted-external-object-offload.md", 100),
-    ("docs/adr/0016-bounded-graph-run-and-durable-goal-workflow.md", "adr/0016-bounded-graph-run-and-durable-goal-workflow.md", 110),
-    ("docs/adr/0017-auth-runtime-postures-and-signed-project-binding.md", "adr/0017-auth-runtime-postures-and-signed-project-binding.md", 120),
-    ("docs/adr/0018-execution-evidence-and-memory-formation.md", "adr/0018-execution-evidence-and-memory-formation.md", 130),
-]
+ADR_FILE_RE = re.compile(r"^(\d{4})-[a-z0-9-]+\.md$")
+
+# Apex hosts that are aliases of the published site.
+LEGACY_SITE_URL_RE = re.compile(r"https?://(?:www\.)?contextunity\.(?:dev|ai)(?=[/\s)\"'>]|$)")
+SITE_URL = "https://contextunity.com"
+
+# `[![alt](image)](target)`: a badge or image wrapped in a link.
+LINKED_IMAGE_RE = re.compile(r"\[(!\[[^\]]*\]\([^)\s]+\))\]\(([^)\s]+)\)")
+
+
+def discover_adr_docs() -> list[tuple[str, str, int]]:
+    """Return (repo source, site destination, weight) for every numbered ADR in docs/adr/."""
+    adr_dir = DOCS_REPO_ROOT / "docs" / "adr"
+    if not adr_dir.is_dir():
+        return []
+    names = sorted(p.name for p in adr_dir.iterdir() if p.is_file() and ADR_FILE_RE.match(p.name))
+    return [(f"docs/adr/{name}", f"adr/{name}", (i + 1) * 10) for i, name in enumerate(names)]
+
+
+ADR_DOCS = discover_adr_docs()
+ROUTE_MAP.update({src: f"/docs/{dst.removesuffix('.md')}/" for src, dst, _ in ADR_DOCS})
+
+
+def curated_placeholders() -> dict[str, str]:
+    """Values substituted into `@@NAME@@` tokens in pages/*.md.in."""
+    numbers = [ADR_FILE_RE.match(Path(src).name).group(1) for src, _, _ in ADR_DOCS]
+    if numbers:
+        adr_range = f"`ADR-{numbers[0]}` through `ADR-{numbers[-1]}`"
+    else:
+        adr_range = "none synced"
+    return {"ADR_COUNT": str(len(numbers)), "ADR_RANGE": adr_range}
+
+
+def apply_placeholders(text: str, values: dict[str, str]) -> str:
+    def repl(m: re.Match[str]) -> str:
+        key = m.group(1)
+        if key not in values:
+            raise SystemExit(f"Unknown curated placeholder @@{key}@@")
+        return values[key]
+
+    return re.sub(r"@@([A-Z_]+)@@", repl, text)
 
 
 def strip_and_parse_frontmatter(text: str) -> tuple[dict[str, str], str]:
@@ -204,14 +218,20 @@ def convert_github_alerts(body: str) -> str:
     return "\n".join(out) + "\n"
 
 
+def normalize_site_urls(line: str) -> str:
+    return LEGACY_SITE_URL_RE.sub(SITE_URL, line)
+
+
 def rewrite_links(body: str, rel_repo_path: Path | None) -> str:
     if rel_repo_path is None:
         return body
 
-    link_re = re.compile(r"(!?\[[^\]]*\])\(([^)\s]+)\)")
+    link_re = re.compile(r"(!?\[[^\[\]]*\])\(([^)\s]+)\)")
 
-    def resolve_target(raw_target: str) -> str:
-        if raw_target.startswith(("http://", "https://", "mailto:", "#", "/", "data:")):
+    def resolve_target(raw_target: str, *, is_image: bool = False) -> str:
+        if raw_target.startswith(("http://", "https://")):
+            return normalize_site_urls(raw_target)
+        if raw_target.startswith(("mailto:", "#", "/", "data:")):
             return raw_target
 
         if "#" in raw_target:
@@ -236,7 +256,8 @@ def rewrite_links(body: str, rel_repo_path: Path | None) -> str:
                 return base.split("#", 1)[0] + frag_suffix
             return f"{base}{frag_suffix}"
 
-        return f"{GITHUB_BLOB}/{repo_rel_str}{frag_suffix}"
+        base_url = GITHUB_RAW if is_image else GITHUB_BLOB
+        return f"{base_url}/{repo_rel_str}{frag_suffix}"
 
     out_lines: list[str] = []
     in_fence = False
@@ -248,7 +269,13 @@ def rewrite_links(body: str, rel_repo_path: Path | None) -> str:
         if in_fence:
             out_lines.append(line)
             continue
-        out_lines.append(link_re.sub(lambda m: f"{m.group(1)}({resolve_target(m.group(2))})", line))
+        # Rewrite the outer target of linked images first; the plain link pattern
+        # cannot match an outer label that itself contains `](`.
+        line = LINKED_IMAGE_RE.sub(lambda m: f"[{m.group(1)}]({resolve_target(m.group(2))})", line)
+        line = link_re.sub(
+            lambda m: f"{m.group(1)}({resolve_target(m.group(2), is_image=m.group(1).startswith('!'))})", line
+        )
+        out_lines.append(normalize_site_urls(line))
     return "\n".join(out_lines) + "\n"
 
 
@@ -305,7 +332,7 @@ def emit_from_curated(
     title: str,
     is_section: bool = False,
 ) -> None:
-    raw = (PAGES_DIR / curated_name).read_text(encoding="utf-8")
+    raw = apply_placeholders((PAGES_DIR / curated_name).read_text(encoding="utf-8"), curated_placeholders())
     meta, body = process_markdown_body(raw, None)
     write_doc(dst_rel, title=title, weight=weight, is_section=is_section, body=body, extra=meta)
 

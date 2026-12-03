@@ -13,8 +13,8 @@ ContextRouter compiles validated manifests into tenant-scoped LangGraph
 execution and exposes the Router gRPC service on port `50050` by default. Source
 is under `services/router/src/contextunity/router/`. Model-pool execution
 strategies and multimodal catalog invariants are canonically defined in
-[ADR-0022](https://github.com/ContextUnity/contextunity/blob/main/docs/adr/0022-unified-model-pools-execution-strategies-and-gateway-decomposition.md)
-and [ADR-0023](https://github.com/ContextUnity/contextunity/blob/main/docs/adr/0023-unified-model-catalog-multimodal-tiers-and-pool-manifest-integration.md).
+[ADR-0022](/docs/adr/0022-unified-model-pools-execution-strategies-and-gateway-decomposition/)
+and [ADR-0023](/docs/adr/0023-unified-model-catalog-multimodal-tiers-and-pool-manifest-integration/).
 
 <div class="callout callout-important">
 <div class="callout-title">Important</div>

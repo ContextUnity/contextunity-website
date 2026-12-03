@@ -1,6 +1,6 @@
 ---
 title: "ADR-0004: Flat Memory as Medium"
-weight: 30
+weight: 40
 template: "docs_page.html"
 insert_anchor_links: "right"
 extra:

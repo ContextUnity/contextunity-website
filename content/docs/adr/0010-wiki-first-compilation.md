@@ -1,6 +1,6 @@
 ---
 title: "ADR-0010: Wiki-First Compilation"
-weight: 70
+weight: 100
 template: "docs_page.html"
 insert_anchor_links: "right"
 extra:

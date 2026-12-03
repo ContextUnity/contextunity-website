@@ -156,7 +156,7 @@ pool or candidate raises a configuration error before model construction or prov
 
 Automatic global LLM fallback excludes catalog entries with `tier: frontier`.
 Frontier execution requires an explicit manifest pool candidate or an authorized
-caller selection within its admitted scope, as specified in [ADR-0023](https://github.com/ContextUnity/contextunity/blob/main/docs/adr/0023-unified-model-catalog-multimodal-tiers-and-pool-manifest-integration.md).
+caller selection within its admitted scope, as specified in [ADR-0023](/docs/adr/0023-unified-model-catalog-multimodal-tiers-and-pool-manifest-integration/).
 
 ```yaml
 router:

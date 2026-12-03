@@ -1,6 +1,6 @@
 ---
 title: "ADR-0007: Governance is not Storage"
-weight: 50
+weight: 70
 template: "docs_page.html"
 insert_anchor_links: "right"
 extra:

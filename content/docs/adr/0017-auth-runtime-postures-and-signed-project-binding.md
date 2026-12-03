@@ -1,6 +1,6 @@
 ---
 title: "ADR-0017: Auth Runtime Postures and Signed Project Binding"
-weight: 120
+weight: 170
 template: "docs_page.html"
 insert_anchor_links: "right"
 extra:

@@ -47,6 +47,7 @@
   </script>
 </head>
 <body>
+  <a class="skip-link" href="#main-content">Skip to content</a>
   <div class="page-bg-sphere" aria-hidden="true"></div>
   <header class="site-header">
     <div class="container nav-inner">
@@ -85,7 +86,7 @@
     </div>
   </header>
 
-  <main>
+  <main id="main-content" tabindex="-1">
     {% block content %}{% endblock content %}
   </main>
 
@@ -106,6 +107,7 @@
     <div class="search-dialog">
       <div class="search-input-row">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        <label for="searchInput" class="visually-hidden">Search documentation</label>
         <input id="searchInput" type="search" placeholder="Search documentation..." autocomplete="off" />
         <button type="button" class="search-esc" data-search-close>Esc</button>
       </div>
@@ -159,6 +161,7 @@
           localStorage.setItem("cu-theme", next);
         } catch (e) {}
         syncThemeBtn(next);
+        if (window.__cuRenderMermaid) window.__cuRenderMermaid(true);
       });
     }
 
@@ -279,6 +282,41 @@
         pre.appendChild(btn);
       });
     }
+    const MERMAID_SRC = "https://cdn.jsdelivr.net/npm/mermaid@11.4.1/dist/mermaid.esm.min.mjs";
+    let mermaidModule = null;
+    const currentMermaidTheme = () =>
+      document.documentElement.getAttribute("data-theme") === "light" ? "default" : "dark";
+    async function renderMermaid(forceRerender) {
+      // Zola emits ```mermaid fences as <pre><code data-lang="mermaid"> with highlight spans;
+      // textContent recovers the original diagram source.
+      document.querySelectorAll('.prose pre > code[data-lang="mermaid"]').forEach((code) => {
+        const box = document.createElement("div");
+        box.className = "mermaid";
+        box.dataset.source = code.textContent;
+        box.textContent = code.textContent;
+        code.parentElement.replaceWith(box);
+      });
+      const boxes = document.querySelectorAll(".prose .mermaid");
+      if (!boxes.length) return;
+      if (forceRerender) {
+        boxes.forEach((box) => {
+          box.removeAttribute("data-processed");
+          box.textContent = box.dataset.source || box.textContent;
+        });
+      }
+      try {
+        if (!mermaidModule) {
+          mermaidModule = (await import(MERMAID_SRC)).default;
+        }
+        mermaidModule.initialize({ startOnLoad: false, securityLevel: "strict", theme: currentMermaidTheme() });
+        await mermaidModule.run({ querySelector: ".prose .mermaid:not([data-processed])" });
+      } catch (err) {
+        console.warn("Mermaid rendering failed", err);
+      }
+    }
+    window.__cuRenderMermaid = renderMermaid;
+
+    renderMermaid(false);
     wrapProseTables();
     enhanceProseCodeBlocks();
 
@@ -333,6 +371,7 @@
             history.pushState({ docsSwap: true }, "", target.href);
           }
           syncSidebarActive(target.pathname);
+          renderMermaid(false);
           wrapProseTables();
           enhanceProseCodeBlocks();
           if (docsSidebarBody && docsSidebarBody.classList.contains("is-open")) {

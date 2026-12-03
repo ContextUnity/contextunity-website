@@ -1,6 +1,6 @@
 ---
 title: "ADR-0008: Recovery is not Continuity"
-weight: 60
+weight: 80
 template: "docs_page.html"
 insert_anchor_links: "right"
 extra:

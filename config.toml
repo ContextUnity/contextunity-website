@@ -16,7 +16,7 @@ light_theme = "catppuccin-latte"
 dark_theme = "catppuccin-mocha"
 
 [extra]
-version = "0.6.0"
+version = "0.6.1"
 github_url = "https://github.com/ContextUnity/contextunity"
 github_issues_url = "https://github.com/ContextUnity/contextunity/issues"
 tagline = "Modular AI Service Mesh for Production Agents"
