@@ -1,5 +1,5 @@
 /* ================================================================
-   ContextUnity ACDD — Precision Engineering Dark & Light Design System
+   ContextUnity sites — shared dark and light design system
    Warm Obsidian + Forge Copper (Dark) / Warm Alabaster + Burnished Copper (Light)
    ================================================================ */
 
@@ -262,6 +262,7 @@ pre {
 /* ========================
    BADGES
    ======================== */
+.badge-nightly,
 .badge-planned,
 .badge-later,
 .badge-future {
@@ -276,6 +277,12 @@ pre {
   border-radius: 999px;
   letter-spacing: 0.01em;
   white-space: nowrap;
+}
+
+.badge-nightly {
+  color: var(--accent-violet);
+  background: var(--accent-violet-soft);
+  border: 1px solid var(--accent-violet-border);
 }
 
 .badge-planned {
@@ -354,6 +361,69 @@ pre {
   &.is-active {
     background: var(--bg-surface-2);
     color: var(--text-heading);
+  }
+}
+
+/* ========================
+   PROJECTS BAR & FOOTER (links between the sites)
+   ======================== */
+.projects-bar {
+  position: relative;
+  z-index: 1;
+  background: var(--bg-band);
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.projects-bar-inner {
+  display: flex;
+  gap: 18px;
+  overflow-x: auto;
+  scrollbar-width: none;
+
+  a {
+    padding: 7px 0 6px;
+    border-bottom: 2px solid transparent;
+    font-size: 0.78rem;
+    font-weight: 500;
+    line-height: 18px;
+    white-space: nowrap;
+    color: var(--text-muted);
+
+    &:hover {
+      color: var(--text-heading);
+    }
+
+    &[aria-current] {
+      color: var(--text-heading);
+      border-bottom-color: var(--accent);
+    }
+  }
+}
+
+.projects-footer {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 8px 28px;
+  padding-bottom: 22px;
+  margin-bottom: 22px;
+}
+
+.projects-footer-item {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  font-size: 0.84rem;
+  line-height: 1.5;
+  color: var(--text-muted);
+
+  strong {
+    color: var(--text-heading);
+    font-size: 0.92rem;
+  }
+
+  &:hover strong,
+  &[aria-current] strong {
+    color: var(--accent);
   }
 }
 
@@ -565,7 +635,7 @@ main,
     width: min(860px, 88vmin);
     aspect-ratio: 1;
     transform: translate(-50%, -50%);
-    background: url("assets/hero-mesh.png") center / contain no-repeat;
+    background: url("hero-mesh.webp") center / contain no-repeat;
     opacity: 0.12;
     mix-blend-mode: lighten;
     -webkit-mask-image: radial-gradient(circle at 50% 50%, #000 32%, rgba(0, 0, 0, 0.45) 56%, transparent 72%);
@@ -604,6 +674,7 @@ html[data-theme="light"] .page-bg-sphere::before {
 .ledger-col,
 .adopt-item,
 .quickstart-box,
+.install-box,
 .release-col,
 .spec-notes,
 .linter-aside,
@@ -745,6 +816,95 @@ html[data-theme="light"] .page-bg-sphere::before {
     .icon-check {
       display: block;
     }
+  }
+}
+
+/* Install command widget (Hero & Footer CTA) */
+.install-box {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  box-shadow: var(--shadow-subtle);
+}
+
+.install-box-hero {
+  max-width: 640px;
+}
+
+.install-tabs {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 12px;
+  background: var(--bg-band);
+  border-bottom: 1px solid var(--border-subtle);
+  flex-wrap: wrap;
+}
+
+.install-meta {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--text-muted);
+}
+
+.channel-switch {
+  display: inline-flex;
+  background: var(--bg-base);
+  border: 1px solid var(--border-subtle);
+  border-radius: 6px;
+  padding: 2px;
+  gap: 2px;
+
+  button {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    font-weight: 600;
+    padding: 3px 9px;
+    border-radius: 4px;
+    border: none;
+    background: transparent;
+    color: var(--text-secondary);
+    cursor: pointer;
+
+    &.active {
+      background: var(--accent-soft);
+      color: var(--text-heading);
+      box-shadow: inset 0 0 0 1px var(--accent-border);
+    }
+
+    &:hover:not(.active) {
+      color: var(--text-heading);
+    }
+  }
+}
+
+.install-cmd-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 11px 12px;
+  background: var(--bg-code);
+  min-width: 0;
+
+  code {
+    background: transparent;
+    border: none;
+    padding: 0;
+    color: var(--text-code);
+    font-size: 0.8rem;
+    overflow-x: auto;
+    white-space: nowrap;
+    flex: 1;
+    min-width: 0;
+  }
+
+  .prompt-sign {
+    color: var(--accent);
+    margin-right: 8px;
+    user-select: none;
   }
 }
 
@@ -2374,6 +2534,7 @@ html[data-theme="light"] .page-bg-sphere::before {
 .docs-toc {
   position: sticky;
   top: calc(var(--nav-height) + 28px);
+  margin-top: 28px;
   max-height: calc(100vh - var(--nav-height) - 48px);
   overflow-y: auto;
   padding: 6px 0 18px 14px;
@@ -2588,6 +2749,7 @@ html[data-theme="light"] .page-bg-sphere::before {
 .docs-sidebar {
   position: sticky;
   top: calc(var(--nav-height) + 20px);
+  margin-top: 20px;
   max-height: calc(100vh - var(--nav-height) - 36px);
   overflow-y: auto;
   padding: 24px 16px 28px 0;
@@ -2595,6 +2757,7 @@ html[data-theme="light"] .page-bg-sphere::before {
 
   @media (max-width: 960px) {
     position: static;
+    margin-top: 0;
     max-height: none;
     overflow: visible;
     border-right: none;
@@ -2801,6 +2964,11 @@ html[data-theme="light"] .page-bg-sphere::before {
 
 .prose {
   max-width: 78ch;
+
+  img {
+    max-width: 100%;
+    height: auto;
+  }
 
   h1 {
     font-size: clamp(1.75rem, 2.8vw, 2.3rem);
@@ -3160,7 +3328,8 @@ h3:hover .zola-anchor {
 }
 
 @media (max-width: 1020px) {
-  .quickstart-box {
+  .quickstart-box,
+  .install-box-hero {
     max-width: none;
   }
 
@@ -3266,4 +3435,10 @@ h3:hover .zola-anchor {
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
+}
+
+/* `image.png#gh-light-mode-only` and `#gh-dark-mode-only` show one image per theme, as on GitHub. */
+[data-theme="light"] img[src$="#gh-dark-mode-only"],
+[data-theme="dark"] img[src$="#gh-light-mode-only"] {
+  display: none;
 }
