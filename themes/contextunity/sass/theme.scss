@@ -526,6 +526,13 @@ pre {
   }
 }
 
+/* The footer keeps the PyPI link where the header has no room for it. */
+.icon-btn-pypi {
+  @media (max-width: 600px) {
+    display: none;
+  }
+}
+
 .theme-toggle {
   .icon-sun {
     color: var(--accent);
