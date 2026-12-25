@@ -365,41 +365,8 @@ pre {
 }
 
 /* ========================
-   PROJECTS BAR & FOOTER (links between the sites)
+   PROJECTS FOOTER (links between the sites)
    ======================== */
-.projects-bar {
-  position: relative;
-  z-index: 1;
-  background: var(--bg-band);
-  border-bottom: 1px solid var(--border-subtle);
-}
-
-.projects-bar-inner {
-  display: flex;
-  gap: 18px;
-  overflow-x: auto;
-  scrollbar-width: none;
-
-  a {
-    padding: 7px 0 6px;
-    border-bottom: 2px solid transparent;
-    font-size: 0.78rem;
-    font-weight: 500;
-    line-height: 18px;
-    white-space: nowrap;
-    color: var(--text-muted);
-
-    &:hover {
-      color: var(--text-heading);
-    }
-
-    &[aria-current] {
-      color: var(--text-heading);
-      border-bottom-color: var(--accent);
-    }
-  }
-}
-
 .projects-footer {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));

@@ -1,7 +1,0 @@
-<nav class="projects-bar" aria-label="ContextUnity projects">
-  <div class="container projects-bar-inner">
-    {% for project in config.extra.projects %}
-      <a href="{{ project.url }}" title="{{ project.summary }}"{% if project.id == config.extra.project_id %} aria-current="true"{% endif %}>{{ project.name }}</a>
-    {% endfor %}
-  </div>
-</nav>
