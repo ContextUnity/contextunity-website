@@ -94,12 +94,31 @@
     </div>
   </header>
 
+  {% if config.extra.status_banner is defined %}
+  <div class="site-banner" role="note">
+    <div class="container site-banner-inner">
+      {% if config.extra.status_banner.badge is defined %}
+        <span class="site-banner-badge">{{ config.extra.status_banner.badge }}</span>
+      {% endif %}
+      <span>{{ config.extra.status_banner.text }}</span>
+      {% if config.extra.status_banner.links is defined %}
+        <span class="site-banner-links">
+          {% for item in config.extra.status_banner.links %}
+            <a href="{{ item.url }}" target="_blank" rel="noopener">{{ item.label }} →</a>
+          {% endfor %}
+        </span>
+      {% endif %}
+    </div>
+  </div>
+  {% endif %}
+
   <main id="main-content" tabindex="-1">
     {% block content %}{% endblock content %}
   </main>
 
   <footer class="site-footer">
     {% include "partials/projects_footer.html" %}
+    {% include "partials/creator_footer.html" %}
     <div class="container footer-inner">
       <div class="footer-meta"><span class="footer-dot" aria-hidden="true"></span><strong>{{ config.title }}</strong><span>· {{ config.extra.footer_note }}</span></div>
       <div class="footer-links">
@@ -109,6 +128,7 @@
         <a href="{{ config.extra.github_url }}" target="_blank" rel="noopener">GitHub</a>
       </div>
     </div>
+    {% include "partials/ukraine_footer.html" %}
   </footer>
 
   <div class="search-modal" id="searchModal" hidden role="dialog" aria-modal="true" aria-label="Search documentation">

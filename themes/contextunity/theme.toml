@@ -14,7 +14,7 @@ footer_links = []
 id = "contextunity"
 name = "ContextUnity"
 url = "https://contextunity.com"
-summary = "Service mesh for AI agents: orchestration, memory, durable work, and security."
+summary = "Service mesh for AI agents (alpha): orchestration, memory, durable work, and security."
 
 [[extra.projects]]
 id = "acdd"
@@ -27,6 +27,18 @@ id = "gridview"
 name = "GridViewSpec"
 url = "https://gridviewspec.contextunity.com"
 summary = "Dashboard pages described in Python or JSON: tables, filters, charts, and exports."
+
+[extra.creator]
+name = "Oleksii Pylypchuk"
+philosophy = "In a world of chat-driven AI, clear boundaries, explicit rules, and verified results are the only way to stay in control."
+email = "hello@contextunity.com"
+linkedin = "https://www.linkedin.com/in/oleksii-pylypchuk-ua"
+github = "https://github.com/alpiua"
+
+[extra.ukraine]
+text = "Made in Ukraine under shelling. Support Ukraine's fight for freedom:"
+link_label = "Come Back Alive (savelife.in.ua)"
+link_url = "https://savelife.in.ua/en/"
 
 [author]
 name = "ContextUnity"

@@ -17,7 +17,7 @@ light_theme = "catppuccin-latte"
 dark_theme = "catppuccin-mocha"
 
 [extra]
-version = "0.6.1"
+version = "0.6.1-alpha"
 github_url = "https://github.com/ContextUnity/contextunity"
 github_issues_url = "https://github.com/ContextUnity/contextunity/issues"
 tagline = "Modular AI Service Mesh for Production Agents"
@@ -25,7 +25,7 @@ project_id = "contextunity"
 brand_accent = "Context"
 brand = "Unity"
 search_hint = "Type to search documentation, services, and ADRs…"
-footer_note = "Modular AI Service Mesh · Apache 2.0"
+footer_note = "Modular AI Service Mesh · Alpha · Apache 2.0"
 nav = [
   { label = "Mesh", path = "/", anchor = "mesh" },
   { label = "Router & Worker", path = "/", anchor = "router-worker" },
@@ -38,4 +38,12 @@ footer_links = [
   { label = "Services", path = "@/docs/services/_index.md" },
   { label = "Architecture", path = "@/docs/architecture/_index.md" },
   { label = "Roadmap", path = "@/docs/roadmap/_index.md" },
+]
+
+[extra.status_banner]
+badge = "ALPHA"
+text = "v0.6.1-alpha — Active R&D, not ready for production use yet. Ready to use today:"
+links = [
+  { label = "ACDD", url = "https://acdd.contextunity.com" },
+  { label = "GridViewSpec", url = "https://gridviewspec.contextunity.com" },
 ]
