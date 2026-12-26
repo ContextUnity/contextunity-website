@@ -116,20 +116,7 @@
     {% block content %}{% endblock content %}
   </main>
 
-  <footer class="site-footer">
-    {% include "partials/projects_footer.html" %}
-    {% include "partials/creator_footer.html" %}
-    <div class="container footer-inner">
-      <div class="footer-meta"><span class="footer-dot" aria-hidden="true"></span><strong>{{ config.title }}</strong><span>· {{ config.extra.footer_note }}</span></div>
-      <div class="footer-links">
-        {% for item in config.extra.footer_links %}
-          <a href="{% if item.url is defined %}{{ item.url }}{% else %}{{ get_url(path=item.path) }}{% endif %}">{{ item.label }}</a>
-        {% endfor %}
-        <a href="{{ config.extra.github_url }}" target="_blank" rel="noopener">GitHub</a>
-      </div>
-    </div>
-    {% include "partials/ukraine_footer.html" %}
-  </footer>
+  {% include "partials/site_footer.html" %}
 
   <div class="search-modal" id="searchModal" hidden role="dialog" aria-modal="true" aria-label="Search documentation">
     <div class="search-dialog">

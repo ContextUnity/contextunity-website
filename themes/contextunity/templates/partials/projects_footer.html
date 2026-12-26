@@ -1,8 +1,0 @@
-<div class="container projects-footer">
-  {% for project in config.extra.projects %}
-    <a class="projects-footer-item" href="{{ project.url }}"{% if project.id == config.extra.project_id %} aria-current="true"{% endif %}>
-      <strong>{{ project.name }}</strong>
-      <span>{{ project.summary }}</span>
-    </a>
-  {% endfor %}
-</div>
