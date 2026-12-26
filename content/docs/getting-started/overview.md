@@ -17,7 +17,7 @@ insert_anchor_links: "right"
 
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](https://github.com/ContextUnity/contextunity/blob/main/LICENSE)
 [![Python 3.13](https://img.shields.io/badge/Python-3.13-3776AB.svg)](https://github.com/ContextUnity/contextunity/blob/main/pyproject.toml)
-[![Status: Early Preview v0.6.0](https://img.shields.io/badge/Status-Early_Preview_v0.6.0-orange.svg)](/docs/roadmap/platform-roadmap/)
+[![Status: Early Preview v0.6.1](https://img.shields.io/badge/Status-Early_Preview_v0.6.1-orange.svg)](/docs/roadmap/platform-roadmap/)
 [![Docs: contextunity.com](https://img.shields.io/badge/Docs-contextunity.com-0F172A.svg)](https://contextunity.com/docs/)
 [![ACDD Spec-Driven](https://img.shields.io/badge/Workflow-ContextUnity_ACDD-6366F1.svg)](https://acdd.contextunity.com)
 
@@ -36,7 +36,7 @@ Most modern "AI agent frameworks" force an uncomfortable choice:
 
 **ContextUnity** is an open-source, modular AI service mesh for teams building AI products they fully own. The same manifest runs on a **single developer laptop** (SQLite, the local Huey engine, loopback gRPC) and on a **server deployment** (PostgreSQL + `pgvector`, Temporal, Redis, optional gRPC TLS).
 
-> **Early Preview (`v0.6.0`):** ContextUnity is an active open R&D platform that already powers products in development. Contracts and manifests still change between lockstep minor releases; see the [roadmap](/docs/roadmap/platform-roadmap/). Feedback, bug reports, and contributions are welcome on [GitHub Issues](https://github.com/ContextUnity/contextunity/issues).
+> **Early Preview (`v0.6.1`):** ContextUnity is an active open R&D platform that already powers products in development. Contracts and manifests still change between lockstep minor releases; see the [roadmap](/docs/roadmap/platform-roadmap/). Feedback, bug reports, and contributions are welcome on [GitHub Issues](https://github.com/ContextUnity/contextunity/issues).
 
 ---
 
@@ -67,9 +67,9 @@ flowchart LR
 
 ### Services and Workspace Packages
 
-Every package lives in one **uv workspace** and ships under **lockstep versioning** (`v0.X.Y`, currently `0.6.0`); packages that share a version are contract-compatible over gRPC and `ContextUnit` ([release process](/docs/roadmap/release/)).
+Every package lives in one **uv workspace** and ships under **lockstep versioning** (`v0.X.Y`, currently `0.6.1`); packages that share a version are contract-compatible over gRPC and `ContextUnit` ([release process](/docs/roadmap/release/)).
 
-| Module | Package | Role | Available now (`0.6.0`) |
+| Module | Package | Role | Available now (`0.6.1`) |
 | :--- | :--- | :--- | :--- |
 | **Core Kernel** | `contextunity-core` | Shared contracts & SDK | `ContextUnit` protobufs, `ContextToken` signing and attenuation, typed `L0–L4` boundaries, gRPC clients and TLS helpers, manifest models (`contextunity/v1alpha10`). |
 | **CLI** | `contextunity-cli` | Operator & dev shell | `contextunity local init` / `local up`, configuration bootstrap, `status`, `router validate`, memory, debug-case, tenant, and fault-spool commands. |

@@ -24,7 +24,7 @@ ContextBrain is the tenant-scoped persistence, graph-first retrieval, execution-
 | reward math | `reward_constants.py` | named Q-value deltas, `apply_delta`, `clamp_q`, and bit-identical `q_composite` |
 | configuration | `core/config/` | pure parse/validation followed by runtime endpoint resolution |
 
-Production startup requires `POSTGRES_DSN`. Local CLI startup uses `create_local_brain` with `SqliteBrainStore` and the configured `CU_BRAIN_SQLITE_PATH` (default `~/.contextunity/brain_local.sqlite3`). Clients never open that SQLite file directly; the Brain process owns storage and exposes authenticated gRPC.
+Production startup requires `POSTGRES_DSN`. Local CLI startup uses `create_local_brain` with `SqliteBrainStore` and the configured `CU_BRAIN_SQLITE_PATH` (default `<config dir>/db/brain.sqlite3`). Clients never open that SQLite file directly; the Brain process owns storage and exposes authenticated gRPC.
 
 <div class="callout callout-important">
 <div class="callout-title">Important</div>

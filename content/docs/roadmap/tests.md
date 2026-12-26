@@ -95,8 +95,16 @@ metadata-only test is not transport proof.
 
 Load `test-suite-rules` before authoring, modifying, or refactoring tests:
 - Assert observable behavior through real production callers and stores; isolate only external boundaries and clean up temporary resources (`BEFORE == AFTER`).
+- Enter in-process Router and Brain transport tests through [`RouterHarness`](https://github.com/ContextUnity/contextunity/blob/main/tests/integration_inproc/router/harness.py) (with [`ManifestBundleBuilder`](https://github.com/ContextUnity/contextunity/blob/main/tests/integration_inproc/router/harness.py)) and [`BrainHarness`](https://github.com/ContextUnity/contextunity/blob/main/tests/integration_inproc/brain/harness.py) (with [`InMemorySqliteBrainStore`](https://github.com/ContextUnity/contextunity/blob/main/tests/integration_inproc/brain/harness.py) and [`RecordingBoundaryInterceptor`](https://github.com/ContextUnity/contextunity/blob/main/tests/integration_inproc/brain/harness.py)), documented in [`docs/architecture/testing-standards.md`](https://github.com/ContextUnity/contextunity/blob/main/docs/architecture/testing-standards.md). Serve handlers or interceptors that no domain harness owns through [`serve_loopback` and `open_channel`](https://github.com/ContextUnity/contextunity/blob/main/tests/integration_inproc/loopback.py). Direct or aliased `grpc.aio.server` and `grpc.aio.insecure_channel` calls in `tests/integration_inproc/` outside the harness owners are rejected by [`test_inproc_tests_do_not_bypass_domain_harnesses`](https://github.com/ContextUnity/contextunity/blob/main/tests/contracts/test_architecture_testing_boundaries.py).
 - Put static dependency, cycle, single-owner, and AST pattern boundaries in `.acdd/lint/rules.yaml` + `.acdd/lint/zones.yaml` (or inline `` ```acdd-rule `` blocks in `docs/architecture/*.md`), not Python regex/grep test scripts.
+- Service and package suites import nothing from `tests/integration*` and construct no raw `grpc.aio` server or channel. The lint rules have [detection limits](https://github.com/ContextUnity/contextunity/blob/main/docs/architecture/testing-standards.md#lint-coverage-limits).
 - Reserve `tests/contracts/` and owner unit guards strictly for checks requiring Python AST dataflow/alias tracking, call cardinality, Pydantic/manifest introspection, lockfiles, deployment YAML, or runtime imports.
+
+### Test Module Size
+
+Split a long test module or function when it covers different topics, not to
+reach a line count. See the authoring rules in
+[`docs/architecture/testing-standards.md`](https://github.com/ContextUnity/contextunity/blob/main/docs/architecture/testing-standards.md).
 
 Pre-commit uses `scripts/test_gate.py staged`: it runs lint, staged-owner
 lightweight tests, and type checking for every staged Python file.

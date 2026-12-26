@@ -43,6 +43,8 @@ first-class standalone tools (`router.tools`), and the `ExecuteTool` direct exec
 of `ModelInvocationGateway`. `ADR-0023` establishes the unified authoritative model catalog
 as SSOT, four-tier LLM capability hierarchy with frontier isolation, execution service tiers (Fast mode multipliers),
 manifest pool modality typing (`type: llm | classifier | embedding`), native embeddings, and zero-cost local execution.
+`ADR-0025` defines the unified testing architecture across four test tiers, co-located `*.testing`
+subpackages for extension inheritance, unit-test factory/matrix conventions, and ACDD lint guards.
 
 ## Accepted decision records
 
@@ -69,3 +71,5 @@ manifest pool modality typing (`type: llm | classifier | embedding`), native emb
 * [ADR-0021: Manifest v1alpha10, Standalone Tools, and Direct Tool Execution Seam](/docs/adr/0021-manifest-v1alpha10-standalone-tools-and-direct-execution/)
 * [ADR-0022: Unified Model Pools, Dynamic Execution Strategies, and Gateway Decomposition](/docs/adr/0022-unified-model-pools-execution-strategies-and-gateway-decomposition/)
 * [ADR-0023: Authoritative Model Pricing Catalog, Multimodal Capability Tiers, and Manifest Pool Typing](/docs/adr/0023-unified-model-catalog-multimodal-tiers-and-pool-manifest-integration/)
+* [ADR-0024: `contextunity` as the Control Centre Over Installed Services, Named Targets, and Light/Full Run Modes](/docs/adr/0024-single-platform-command-targets-and-run-modes/) (proposed)
+* [ADR-0025: Unified Testing Architecture — Harnesses, Unit Factories, Extension Inheritance, and ACDD Lint Guards](/docs/adr/0025-unified-testing-architecture-harnesses-factories-and-lint-guards/) (proposed)

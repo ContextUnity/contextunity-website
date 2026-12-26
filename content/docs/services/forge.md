@@ -35,6 +35,17 @@ ContextForge composes typed owner APIs (`Brain`, `Router`, `Worker`, `Shield`) f
 
 </div>
 
+## Web surface security
+
+<div class="callout callout-important">
+<div class="callout-title">Important</div>
+
+- INV-FORGE-SAFE-REDIRECT: Post-login redirects accept only same-origin relative paths after full percent-decoding in [`_safe_next_path`](https://github.com/ContextUnity/contextunity/blob/main/services/forge/src/contextunity/forge/auth/login.py); backslash, control-character, whitespace, scheme-bearing, and authority-bearing targets (including a decoded leading `//`) fall back to `/`.
+- INV-FORGE-STATE-CHANGE-PROTECTED: [`ForgeWebSecurityMiddleware`](https://github.com/ContextUnity/contextunity/blob/main/services/forge/src/contextunity/forge/auth/web_security.py) rejects every unsafe-method request without a valid session CSRF token (including `/login/` and `/logout/`, with no Authorization-header exemption), logout is `POST`-only, and every HTML response carries a nonce-based `Content-Security-Policy` without `unsafe-inline` or `unsafe-eval` scripts.
+- INV-FORGE-SINGLE-POSTURE-GUARD: [`resolve_http_posture`](https://github.com/ContextUnity/contextunity/blob/main/services/forge/src/contextunity/forge/config.py) resolves bind host, TLS mode, and `https_only` from `ForgeConfig` once, and both [`create_app`](https://github.com/ContextUnity/contextunity/blob/main/services/forge/src/contextunity/forge/app.py) (`uvicorn contextunity.forge.app:app`) and the CLI entry point refuse a non-loopback host without `native` or `proxy` TLS outside explicit `local-dev-plaintext`.
+
+</div>
+
 ## Key symbols and inputs/outputs
 
 ```mermaid
@@ -49,7 +60,11 @@ flowchart LR
 | Symbol | Role | Inputs / Outputs |
 |---|---|---|
 | [`lifespan`](https://github.com/ContextUnity/contextunity/blob/main/services/forge/src/contextunity/forge/app.py) | Forge ASGI lifecycle manager | Starlette app startup/shutdown -> registers/unregisters Forge HTTP runtime |
+| [`resolve_http_posture`](https://github.com/ContextUnity/contextunity/blob/main/services/forge/src/contextunity/forge/config.py) | Single Forge HTTP serving-posture guard | `ForgeConfig` (`FORGE_HTTP_HOST`, `FORGE_HTTP_TLS_MODE`, cert/key, session secret, bootstrap bearer) -> frozen `ForgeHttpPosture` (bind host, `https_only`, TLS files) or `ConfigurationError` |
+| [`create_app`](https://github.com/ContextUnity/contextunity/blob/main/services/forge/src/contextunity/forge/app.py) | Forge ASGI app factory (module-level `app` for `uvicorn contextunity.forge.app:app`) | Resolved posture -> Starlette app whose session and CSRF cookies follow `https_only`; refused posture fails construction |
 | [`healthz`](https://github.com/ContextUnity/contextunity/blob/main/services/forge/src/contextunity/forge/app.py) | HTTP liveness probe | `GET /healthz` -> `200 OK` `JSONResponse` |
+| [`ForgeWebSecurityMiddleware`](https://github.com/ContextUnity/contextunity/blob/main/services/forge/src/contextunity/forge/auth/web_security.py) | CSRF, CSP nonce, and HTML security headers (between `SessionMiddleware` and `ForgeAuthMiddleware`) | Unsafe-method request + session CSRF token vs `X-CSRFToken` header or `csrf_token` form field -> pass or `403 CSRF_FAILED`; HTML response -> `Content-Security-Policy` (per-request script nonce, no `unsafe-inline` scripts), `nosniff`, `Referrer-Policy`, mirrored `csrftoken` cookie |
+| [`login_routes`](https://github.com/ContextUnity/contextunity/blob/main/services/forge/src/contextunity/forge/auth/login.py) | Dashboard login/logout | `GET`/`POST /login/` (CSRF form field, `next` accepted only as a same-origin path after full percent-decoding, else `/`; success rotates the CSRF token) and `POST /logout/` only |
 | [`BrainAdminClient`](https://github.com/ContextUnity/contextunity/blob/main/services/forge/src/contextunity/forge/data/brain_admin_client.py) | Authenticated Brain admin gRPC client | Operator bearer + bounded query args -> Brain traces, memory, and UDB views |
 
 ## ForgeLibrarian and documentation-as-memory
